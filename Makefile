@@ -1,4 +1,27 @@
 NAME = libftprintf.a
 CC = cc
 CFLACGS = -Wall -Wextra -Werror
-FILES = ft_printf.c
+CINCLUDE = -MMD -MP
+FILES = ft_printf.c ft_printf_utils.c
+OBJS = $(FILES:.c=.d)
+DEPS = $(FILES:.c=.d)
+
+all: $(NAME)
+
+$(NAME): $(OBJS)
+	ar rcs $@ $^
+
+%.o: %.c
+	$(CC) $(CFLAGS) $(CINCLUDE) -c $< -o $@
+
+clean:
+	rm -f $(OBJS) $(DEPS)
+
+fclean:
+	rm -f $(NAME)
+
+re: fclean all
+
+.PHONY: all clean fclean re
+
+-include $(DEPS)

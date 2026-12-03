@@ -1,36 +1,54 @@
 #include <stdarg.h>
-#include <unistd.h>
-#include <stdio.h>
+#include <stddef.h>
+#include "ft_printf.h"
 
-void	ft_putchar(char c)
+
+int	ft_putnbr_base(int nb, int len_nb, char *base)
 {
-	write(1, &c, 1);
-}
+	int	base_len;
 
-int	ft_putstr(char *str)
-{
-	size_t	i;
-
-	i = 0;
-	while (str[i])
+	base_len = ft_strlen(base);
+	if (nb < 0)
 	{
-		ft_putchar(str[i]);
-		i++;
+		nb *= -1;
+		ft_putchar('-');
+		len_nb++;
 	}
-	return (i);
-}
-
-int	ft_putnbr(int nb)
-{
-	int	len_nb;
-
-	len_nb = 0;
-	while (nb <= 9)
+	if (nb > 9)
 	{
-
+		len_nb++;
+		ft_putnbr_base(nb / base_len, len_nb, base);
+		ft_putchar(base[nb % base_len]);
+		return (len_nb);
 	}
-
+	len_nb++;
+	ft_putchar(base[nb % base_len]);
+	return (len_nb);
 }
+
+void	ft_convert(char	convert, int *len_string, va_list arguments)
+{
+	if (convert == 's')
+		*len_string += ft_putstr(va_arg(arguments, char *));
+	else if (convert == 'c')
+	{
+		ft_putchar(va_arg(arguments, int));
+		(*len_string)++;
+	}
+	else if (convert == 'p')
+		*len_string += ft_putnbr_base(va_arg(arguments, int), 0, "0123456789ABCDEF");
+	else if (convert == 'd')
+		*len_string += ft_putnbr_base(va_arg(arguments, int), 0, "0123456789");
+	else if (convert == 'i')
+		*len_string += ft_putnbr_base(va_arg(arguments, int), 0, "0123456789");
+	else if (convert == 'u')
+		*len_string += ft_putnbr_base(va_arg(arguments, int), 0, "0123456789");
+	else if (convert == 'x')
+		*len_string += ft_putnbr_base(va_arg(arguments, int), 0, "0123456789abcdef");
+	else if (convert == 'X')
+		*len_string += ft_putnbr_base(va_arg(arguments, int), 0, "0123456789ABCDEF");
+}
+
 int	ft_printf(const char *str,...)
 {
 	va_list	arguments;
@@ -44,29 +62,11 @@ int	ft_printf(const char *str,...)
 	{
 		if (str[i] == '%')
 		{
-			if (str[i + 1] == 's')
-			{
-				len_string += ft_putstr(va_arg(arguments, char *));
-				i += 2;
-			}
-			else if (str[i + 1] == 'c')
-			{
-				ft_putchar(va_arg(arguments, int));
-				len_string++;
-				i += 2;
-			}
-			// else if (c == 'p')
-			// else if (c == 'd')
-			// else if (c == 'i')
-			// else if (c == 'u')
-			// else if (c == 'x')
-			// else if (c == 'X')
+			if (str[i + 1] == '%')
+				ft_putchar('%');
 			else
-			{
-				ft_putchar(str[i]);
-				len_string++;
-				i += 2;
-			}
+				ft_convert(str[i + 1], &len_string, arguments);
+			i += 2;
 		}
 		else
 		{
@@ -79,8 +79,14 @@ int	ft_printf(const char *str,...)
 	return (len_string);
 }
 
+#include <stdio.h>
+
 int	main(void)
 {
-	// char	str = 'c';
-	printf("%d", ft_printf("%%"));
+	int	nb = 42;
+	void	*c =&nb;
+
+	ft_printf("%X\n", nb);
+
+	printf("%p", c);
 }
