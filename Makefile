@@ -3,7 +3,7 @@ CC = cc
 CFLACGS = -Wall -Wextra -Werror
 CINCLUDE = -MMD -MP
 FILES = ft_printf.c ft_printf_utils.c
-OBJS = $(FILES:.c=.d)
+OBJS = $(FILES:.c=.o)
 DEPS = $(FILES:.c=.d)
 
 all: $(NAME)
@@ -17,7 +17,7 @@ $(NAME): $(OBJS)
 clean:
 	rm -f $(OBJS) $(DEPS)
 
-fclean:
+fclean: clean
 	rm -f $(NAME)
 
 re: fclean all
